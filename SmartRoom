@@ -1,0 +1,208 @@
+#include<iostream>
+using namespace std;
+
+class Device {
+private:
+    string name;
+    bool isOn;
+    int brightness;
+
+public:
+    Device() {
+        name = "Unknown";
+        isOn = false;
+        brightness = 50;
+    }
+
+    Device(string n, bool status, int b) {
+        name = n;
+        isOn = status;
+        if (b >= 0 && b <= 100)
+            brightness = b;
+        else
+            brightness = 50;
+    }
+
+    ~Device() {
+        cout << "Device [" << name << "] is being removed." << endl;
+    }
+
+    void setName(string n) {
+        name = n;
+    }
+
+    void setBrightness(int b) {
+        if (b >= 0 && b <= 100)
+            brightness = b;
+        else
+            cout << "Brightness must be between 0 and 100." << endl;
+    }
+
+    string getName() const {
+        return name;
+    }
+
+    int getBrightness() const {
+        return brightness;
+    }
+
+    bool getStatus() const {
+        return isOn;
+    }
+
+    void turnOn() {
+        isOn = true;
+    }
+
+    void turnOff() {
+        isOn = false;
+    }
+
+    void showInfo() const {
+        cout << "Name: " << name
+             << ", Status: " << (isOn ? "ON" : "OFF")
+             << ", Brightness: " << brightness << endl;
+    }
+};
+
+class Room {
+private:
+    string roomName;
+    Device devices[5];
+    int count;
+
+public:
+    Room(string name) {
+        roomName = name;
+        count = 0;
+    }
+
+    ~Room() {
+        cout << "Room [" << roomName << "] manager closed." << endl;
+    }
+
+    void addDevice(Device d) {
+        if (count < 5) {
+            devices[count] = d;
+            count++;
+            cout << "Device added successfully." << endl;
+        } else {
+            cout << "Room is full! Cannot add more devices." << endl;
+        }
+    }
+
+    void showAllDevices() const {
+        if (count == 0) {
+            cout << "No devices in the room." << endl;
+            return;
+        }
+
+        for (int i = 0; i < count; i++) {
+            devices[i].showInfo();
+        }
+    }
+
+    int findDevice(string name) {
+        for (int i = 0; i < count; i++) {
+            if (devices[i].getName() == name)
+                return i;
+        }
+        return -1;
+    }
+
+    void toggleDevice(string name) {
+        int index = findDevice(name);
+
+        if (index == -1) {
+            cout << "Device not found." << endl;
+            return;
+        }
+
+        if (devices[index].getStatus())
+            devices[index].turnOff();
+        else
+            devices[index].turnOn();
+
+        cout << "Device toggled successfully." << endl;
+    }
+
+    void setDeviceBrightness(string name, int b) {
+        int index = findDevice(name);
+
+        if (index == -1) {
+            cout << "Device not found." << endl;
+            return;
+        }
+
+        devices[index].setBrightness(b);
+    }
+};
+
+int main() {
+
+    Room room("My Smart Room");
+
+    int choice;
+
+    do {
+        cout << endl;
+        cout << "=== Smart Room Manager ===" << endl;
+        cout << "1. Add a Device" << endl;
+        cout << "2. Show All Devices" << endl;
+        cout << "3. Turn Device ON/OFF" << endl;
+        cout << "4. Change Brightness" << endl;
+        cout << "5. Exit" << endl;
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            string name;
+            bool status;
+            int brightness;
+
+            cout << "Enter device name: ";
+            cin >> name;
+
+            cout << "Enter status (1 for ON, 0 for OFF): ";
+            cin >> status;
+
+            cout << "Enter brightness (0-100): ";
+            cin >> brightness;
+
+            Device d(name, status, brightness);
+            room.addDevice(d);
+        }
+
+        else if (choice == 2) {
+            room.showAllDevices();
+        }
+
+        else if (choice == 3) {
+            string name;
+            cout << "Enter device name to toggle: ";
+            cin >> name;
+            room.toggleDevice(name);
+        }
+
+        else if (choice == 4) {
+            string name;
+            int brightness;
+            cout << "Enter device name: ";
+            cin >> name;
+            cout << "Enter new brightness (0-100): ";
+            cin >> brightness;
+            room.setDeviceBrightness(name, brightness);
+        }
+
+        else if (choice == 5) {
+            cout << "Exiting program..." << endl;
+        }
+
+        else {
+            cout << "Invalid choice." << endl;
+        }
+
+    } while (choice != 5);
+
+    return 0;
+}
